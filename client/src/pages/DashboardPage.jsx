@@ -19,7 +19,7 @@ import { formatCurrency, formatDate } from '../utils/formatters';
 
 const DashboardPage = () => {
   const { user } = useAuth();
-  const { balance, currency, transactions, deposit, createDepositQr, checkDepositQr } = useWallet();
+  const { balance, currency, transactions, deposit } = useWallet();
   const navigate = useNavigate();
   const [groups, setGroups] = useState([]);
   const [pendingApprovals, setPendingApprovals] = useState([]);
@@ -222,8 +222,6 @@ const DashboardPage = () => {
         isOpen={isAddFundsOpen}
         onClose={() => setIsAddFundsOpen(false)}
         onDeposit={deposit}
-        onCreateQr={(amount) => createDepositQr(amount)}
-        onCheckQr={checkDepositQr}
         currency={user?.defaultCurrency || currency}
       />
     </div>

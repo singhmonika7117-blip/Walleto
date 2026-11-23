@@ -11,7 +11,7 @@ import { validateAmount } from '../utils/validators';
 
 const WalletPage = () => {
   const { user } = useAuth();
-  const { balance, currency, transactions, loading, deposit, createDepositQr, checkDepositQr, withdraw } = useWallet();
+  const { balance, currency, transactions, loading, deposit, withdraw } = useWallet();
 
   const [isDepositOpen, setIsDepositOpen] = useState(false);
   const [isWithdrawOpen, setIsWithdrawOpen] = useState(false);
@@ -59,7 +59,7 @@ const WalletPage = () => {
     <div>
       <PageHeader
         title="Personal Virtual Wallet"
-        subtitle="Manage your wallet and add funds through Razorpay test checkout."
+        subtitle="Manage your wallet and add funds through Razorpay."
       />
 
       <div style={{ display: 'grid', gridTemplateColumns: '1.2fr 0.8fr', gap: '2rem', marginBottom: '2.5rem' }}>
@@ -80,9 +80,9 @@ const WalletPage = () => {
               <Zap size={22} />
             </div>
             <div>
-              <h4 style={{ fontSize: '0.9375rem', fontWeight: 800, color: 'var(--text-main)' }}>Razorpay Test Top-ups</h4>
+              <h4 style={{ fontSize: '0.9375rem', fontWeight: 800, color: 'var(--text-main)' }}>Razorpay Wallet Top-ups</h4>
               <p style={{ fontSize: '0.8125rem', color: 'var(--text-dim)', marginTop: '0.125rem' }}>
-                Use Razorpay test checkout. The wallet is credited only after the payment is confirmed.
+                Your wallet is credited only after Razorpay confirms the payment.
               </p>
             </div>
           </Card>
@@ -116,8 +116,6 @@ const WalletPage = () => {
         isOpen={isDepositOpen}
         onClose={() => setIsDepositOpen(false)}
         onDeposit={handleDeposit}
-        onCreateQr={(amount) => createDepositQr(amount)}
-        onCheckQr={checkDepositQr}
         title="Add Funds to Personal Wallet"
         currency={currency}
       />

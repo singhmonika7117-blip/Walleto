@@ -19,7 +19,7 @@ const GroupDetailPage = () => {
   const { id: groupId } = useParams();
   const navigate = useNavigate();
   const { user } = useAuth();
-  const { deposit, createDepositQr, checkDepositQr } = useWallet();
+  const { deposit } = useWallet();
 
   const [groupData, setGroupData] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -341,8 +341,6 @@ const GroupDetailPage = () => {
         isOpen={isContributeOpen}
         onClose={() => setIsContributeOpen(false)}
         onDeposit={handleContribute}
-        onCreateQr={(amount) => createDepositQr(amount, groupId)}
-        onCheckQr={checkDepositQr}
         title={`Contribute Funds to ${group.name} Pool`}
         currency={group.currency}
       />

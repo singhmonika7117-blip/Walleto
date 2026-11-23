@@ -4,7 +4,7 @@ import { Input, Button } from '../common';
 import { Mail, Lock, LogIn } from 'lucide-react';
 import { validateEmail, validatePassword } from '../../utils/validators';
 
-const LoginForm = ({ onToggleMode }) => {
+const LoginForm = ({ onToggleMode, onForgotPassword }) => {
   const { login } = useAuth();
   const [formData, setFormData] = useState({ email: '', password: '' });
   const [errors, setErrors] = useState({});

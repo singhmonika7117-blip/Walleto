@@ -19,7 +19,6 @@ const groupRoutes = require('./src/routes/groupRoutes');
 const walletRoutes = require('./src/routes/walletRoutes');
 const expenseRoutes = require('./src/routes/expenseRoutes');
 const approvalRoutes = require('./src/routes/approvalRoutes');
-const webhookRoutes = require('./src/routes/webhookRoutes');
 
 const app = express();
 const server = http.createServer(app);
@@ -57,9 +56,6 @@ app.use(
     allowedHeaders: ['Content-Type', 'Authorization', 'X-Requested-With', 'Accept']
   })
 );
-// Payment webhooks need their exact raw bytes for signature verification.
-app.use('/api/webhooks', webhookRoutes);
-
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 

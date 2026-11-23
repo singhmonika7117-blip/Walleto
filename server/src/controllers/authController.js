@@ -35,7 +35,7 @@ const sendTokenResponse = (user, statusCode, res) => {
         _id: user._id,
         name: user.name,
         email: user.email,
-        phone: user.phone,
+        phone: user.phoneNumber,
         avatar: user.avatar,
         defaultCurrency: user.defaultCurrency || 'INR'
       }
@@ -94,7 +94,7 @@ const register = async (req, res, next) => {
       name: name.trim(),
       email: email.toLowerCase().trim(),
       password,
-      phone: phone || '',
+      phoneNumber: phone || '',
       defaultCurrency: defaultCurrency || 'INR'
     });
 
@@ -239,7 +239,7 @@ const getMe = async (req, res, next) => {
         _id: user._id,
         name: user.name,
         email: user.email,
-        phone: user.phone,
+        phone: user.phoneNumber,
         avatar: user.avatar,
         defaultCurrency: user.defaultCurrency || 'INR',
         personalBalance: personalWallet ? personalWallet.totalBalance : 0
@@ -282,7 +282,7 @@ const updateProfile = async (req, res, next) => {
     }
 
     if (name) user.name = name.trim();
-    if (phone !== undefined) user.phone = phone.trim();
+    if (phone !== undefined) user.phoneNumber = phone.trim();
     if (avatar !== undefined) user.avatar = avatar;
     if (defaultCurrency) user.defaultCurrency = defaultCurrency;
 
@@ -294,7 +294,7 @@ const updateProfile = async (req, res, next) => {
         _id: user._id,
         name: user.name,
         email: user.email,
-        phone: user.phone,
+        phone: user.phoneNumber,
         avatar: user.avatar,
         defaultCurrency: user.defaultCurrency
       }

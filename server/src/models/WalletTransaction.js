@@ -33,7 +33,6 @@ const walletTransactionSchema = new mongoose.Schema(
     },
     provider: { type: String, default: undefined },
     providerOrderId: { type: String, default: undefined },
-    providerQrCodeId: { type: String, default: undefined },
     providerPaymentId: { type: String, default: undefined },
     referenceId: {
       type: mongoose.Schema.Types.ObjectId,
@@ -52,7 +51,6 @@ const walletTransactionSchema = new mongoose.Schema(
 walletTransactionSchema.index({ groupId: 1, createdAt: -1 });
 walletTransactionSchema.index({ userId: 1, createdAt: -1 });
 walletTransactionSchema.index({ providerOrderId: 1 }, { unique: true, sparse: true });
-walletTransactionSchema.index({ providerQrCodeId: 1 }, { unique: true, sparse: true });
 walletTransactionSchema.index({ providerPaymentId: 1 }, { unique: true, sparse: true });
 
 module.exports = mongoose.model('WalletTransaction', walletTransactionSchema);

@@ -1,8 +1,10 @@
 import { useState, useEffect, useCallback } from 'react';
 import { walletService } from '../services/walletService';
 import { loadRazorpayCheckout } from '../services/paymentService';
+import { useAuth } from './useAuth';
 
 export const useWallet = () => {
+  const { user } = useAuth();
   const [wallet, setWallet] = useState(null);
   const [transactions, setTransactions] = useState([]);
   const [loading, setLoading] = useState(false);
@@ -31,6 +33,11 @@ export const useWallet = () => {
         name: order.name,
         description: order.description,
         order_id: order.orderId,
+        prefill: {
+          ...(user?.name ? { name: user.name } : {}),
+          ...(user?.email ? { email: user.email } : {}),
+          ...(user?.phone ? { contact: user.phone } : {})
+        },
         handler: async (response) => {
           try {
             const result = await walletService.verifyDeposit(response);
@@ -49,17 +56,6 @@ export const useWallet = () => {
     });
   };
 
-  const createDepositQr = useCallback(async (amount, groupId) => {
-    const result = await walletService.createDepositQr(amount, groupId);
-    return result.qr;
-  }, []);
-
-  const checkDepositQr = useCallback(async (qrCodeId) => {
-    const result = await walletService.checkDepositQr(qrCodeId);
-    if (result.paid) await fetchWallet();
-    return result.paid;
-  }, [fetchWallet]);
-
   const withdraw = async (amount, bankDetails) => {
     const res = await walletService.withdrawFunds(amount, bankDetails);
     setWallet(res.wallet); await fetchWallet(); return res;
@@ -67,5 +63,5 @@ export const useWallet = () => {
 
   return { wallet, balance: wallet?.totalBalance ?? wallet?.balance ?? 0,
     currency: wallet?.currency || 'INR', transactions, loading, error,
-    refreshWallet: fetchWallet, deposit, createDepositQr, checkDepositQr, withdraw };
+    refreshWallet: fetchWallet, deposit, withdraw };
 };
