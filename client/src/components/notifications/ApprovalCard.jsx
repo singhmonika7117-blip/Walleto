@@ -23,6 +23,15 @@ const ApprovalCard = ({ approval, currentUserId, onVote, onExecute, onCancel, cu
   const approvedUsers = approval.approvedParticipants || [];
   const rejectedUsers = approval.rejectedParticipants || [];
   const approvedCount = approvedUsers.length;
+  const eligibleUsers = approval.eligibleParticipants || [];
+  const voterIds = new Set(
+    (approval.votes || []).map((vote) => (vote.userId?._id || vote.userId)?.toString())
+  );
+  const pendingUsers = eligibleUsers.filter((participant) =>
+    !voterIds.has((participant?._id || participant)?.toString())
+  );
+  const waitingCount = pendingUsers.length;
+  const allMembersVoted = eligibleUsers.length === 0 || waitingCount === 0;
 
   // Dynamic Selective Split Formula: Total Amount / Number of Approved Participants
   const calculatedShare = approvedCount > 0
@@ -86,6 +95,7 @@ const ApprovalCard = ({ approval, currentUserId, onVote, onExecute, onCancel, cu
           </div>
 
           <p style={{ fontSize: '0.8125rem', color: 'var(--text-muted)' }}>
+            {approval.groupId?.name ? <><strong style={{ color: 'var(--text-main)' }}>{approval.groupId.name}</strong> · </> : null}
             Requested by <strong style={{ color: 'var(--text-main)' }}>{approval.createdBy?.name || 'Member'}</strong> • {formatDate(approval.createdAt)}
           </p>
         </div>
@@ -102,7 +112,7 @@ const ApprovalCard = ({ approval, currentUserId, onVote, onExecute, onCancel, cu
 
       <div style={{ display: 'flex', alignItems: 'center', gap: '0.45rem', color: 'var(--text-dim)', fontSize: '0.8rem', fontWeight: 600 }}>
         <Users size={15} />
-        <span>{approval.votes?.length || 0} votes recorded</span>
+        <span>{eligibleUsers.length ? `${eligibleUsers.length - waitingCount}/${eligibleUsers.length} members voted` : `${approval.votes?.length || 0} votes recorded`}</span>
         <span>·</span>
         <span>{approvedCount} YES</span>
         <span>·</span>
@@ -131,10 +141,10 @@ const ApprovalCard = ({ approval, currentUserId, onVote, onExecute, onCancel, cu
             </span>
           </div>
           <p style={{ fontSize: '0.875rem', color: 'var(--text-muted)' }}>
-            <strong>{formatCurrency(approval.totalAmount, currency)}</strong> ÷ <strong>{approvedCount} approved participant{approvedCount === 1 ? '' : 's'}</strong>
+            <strong>{formatCurrency(approval.totalAmount, currency)}</strong> ÷ <strong>{approvedCount} YES vote{approvedCount === 1 ? '' : 's'}</strong>
           </p>
           <span style={{ fontSize: '0.75rem', color: 'var(--text-dim)' }}>
-            *Members who reject or do not vote are charged <strong>₹0</strong> (excluded from bill)
+            Only YES voters share the bill equally. NO voters pay <strong>₹0</strong>.
           </span>
         </div>
 
@@ -147,6 +157,25 @@ const ApprovalCard = ({ approval, currentUserId, onVote, onExecute, onCancel, cu
           </span>
         </div>
       </div>
+
+      {isVoting && eligibleUsers.length > 0 && (
+        <div className={`approval-vote-progress ${allMembersVoted ? 'is-complete' : ''}`} role="status" aria-live="polite">
+          <div className="approval-vote-progress__heading">
+            <strong>{allMembersVoted ? 'Everyone has voted' : `${waitingCount} member${waitingCount === 1 ? '' : 's'} still need to vote`}</strong>
+            <span>{eligibleUsers.length - waitingCount} of {eligibleUsers.length}</span>
+          </div>
+          <div className="approval-vote-progress__bar" aria-hidden="true">
+            <span style={{ width: `${((eligibleUsers.length - waitingCount) / eligibleUsers.length) * 100}%` }} />
+          </div>
+          {!allMembersVoted && (
+            <p className="approval-vote-progress__pending">
+              Waiting for: {pendingUsers.map((participant) =>
+                participant?._id?.toString() === currentUserId?.toString() ? 'You' : participant?.name || 'Member'
+              ).join(', ')}
+            </p>
+          )}
+        </div>
+      )}
 
       {/* Participants Voting Pill Breakdown */}
       <div style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem', fontSize: '0.8125rem' }}>
@@ -229,7 +258,7 @@ const ApprovalCard = ({ approval, currentUserId, onVote, onExecute, onCancel, cu
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', paddingTop: '0.75rem', borderTop: '1px solid var(--glass-border-subtle)', flexWrap: 'wrap', gap: '0.75rem' }}>
           <div style={{ flexBasis: '100%' }}>
             <p style={{ color: 'var(--text-main)', fontWeight: 800, fontSize: '0.9rem', marginBottom: '0.2rem' }}>Choose your vote</p>
-            <p style={{ color: 'var(--text-muted)', fontSize: '0.8rem' }}>YES approves this expense and includes you in the split. NO rejects it and excludes you from the charge.</p>
+              <p style={{ color: 'var(--text-muted)', fontSize: '0.8rem' }}>YES includes you in the equal split; NO excludes you. The bill can be settled after everyone votes.</p>
             <p role='status' aria-live='polite' style={{ color: myVote ? 'var(--primary)' : 'var(--text-dim)', fontSize: '0.78rem', fontWeight: 700, marginTop: '0.25rem' }}>
               {myVote ? 'Your current vote: ' + (myVote === 'APPROVE' ? 'YES' : 'NO') : 'You have not voted yet'}
             </p>
@@ -309,11 +338,11 @@ const ApprovalCard = ({ approval, currentUserId, onVote, onExecute, onCancel, cu
               size="sm"
               variant="primary"
               loading={executeLoading}
-              disabled={approvedCount === 0 || voteLoading}
+              disabled={approvedCount === 0 || voteLoading || !allMembersVoted}
               onClick={handleExecute}
               icon={Play}
             >
-              Execute & Deduct Wallet
+              {allMembersVoted ? 'Settle bill' : 'Waiting for votes'}
             </Button>
           </div>
         </div>

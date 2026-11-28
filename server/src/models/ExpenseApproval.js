@@ -64,6 +64,12 @@ const expenseApprovalSchema = new mongoose.Schema(
     },
     // Array of votes cast by members
     votes: [voteSchema],
+    eligibleParticipants: [
+      {
+        type: mongoose.Schema.Types.ObjectId,
+        ref: 'User'
+      }
+    ],
     // Dynamic list of userIds who approved
     approvedParticipants: [
       {

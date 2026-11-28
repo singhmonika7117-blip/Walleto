@@ -230,6 +230,7 @@ const getGroupDetails = async (req, res, next) => {
       ExpenseApproval.find({ groupId: group._id })
         .populate('createdBy', 'name email avatar')
         .populate('votes.userId', 'name email avatar')
+        .populate('eligibleParticipants', 'name email avatar')
         .populate('approvedParticipants', 'name email avatar')
         .populate('rejectedParticipants', 'name email avatar')
         .sort({ createdAt: -1 }),

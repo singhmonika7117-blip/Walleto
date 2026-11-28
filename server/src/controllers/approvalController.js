@@ -7,10 +7,24 @@ const GroupMembership = require('../models/GroupMembership');
 const { APPROVAL_STATUS, VOTE_OPTIONS, TRANSACTION_TYPES, TRANSACTION_STATUS } = require('../config/constants');
 const {
   emitToGroup,
+  emitToUser,
   notifyNewApprovalRequest,
   notifyVoteSubmitted,
   notifyApprovalFinalized
 } = require('../services/socketService');
+
+const notifyActiveGroupMembers = async (groupId, event, payload, excludedUserId = null) => {
+  try {
+    const memberships = await GroupMembership.find({ groupId, status: 'active' }).select('userId');
+    memberships.forEach(({ userId }) => {
+      if (!excludedUserId || userId.toString() !== excludedUserId.toString()) {
+        emitToUser(userId, event, payload);
+      }
+    });
+  } catch (error) {
+    console.error('Failed to notify group members about an expense approval update:', error);
+  }
+};
 
 /**
  * @desc    Create a new expense approval request (Starts in VOTING mode)
@@ -37,13 +51,13 @@ const createExpenseApproval = async (req, res, next) => {
     }
 
     // Verify creator is an active group member
-    const isMember = await GroupMembership.exists({
+    const memberships = await GroupMembership.find({
       groupId,
-      userId: req.user._id,
       status: 'active'
-    });
+    }).select('userId');
 
-    if (!isMember) {
+    const eligibleParticipants = memberships.map((membership) => membership.userId);
+    if (!eligibleParticipants.some((participantId) => participantId.toString() === req.user._id.toString())) {
       return res.status(403).json({
         success: false,
         message: 'You must be a group member to request an expense approval'
@@ -72,6 +86,7 @@ const createExpenseApproval = async (req, res, next) => {
       receiptUrl: receiptUrl || '',
       status: APPROVAL_STATUS.VOTING,
       votes: initialVotes,
+      eligibleParticipants,
       approvedParticipants,
       rejectedParticipants: [],
       individualShare
@@ -80,10 +95,17 @@ const createExpenseApproval = async (req, res, next) => {
     const populated = await ExpenseApproval.findById(approval._id)
       .populate('createdBy', 'name email avatar')
       .populate('votes.userId', 'name email avatar')
+      .populate('eligibleParticipants', 'name email avatar')
       .populate('approvedParticipants', 'name email avatar');
 
     // Realtime broadcast to group via Phase 5 Socket service
     notifyNewApprovalRequest(groupId, populated);
+    await notifyActiveGroupMembers(
+      groupId,
+      'expense_approval_updated',
+      { type: 'created', approval: populated },
+      req.user._id
+    );
 
     res.status(201).json({
       success: true,
@@ -138,6 +160,13 @@ const submitVote = async (req, res, next) => {
       return res.status(403).json({ success: false, message: 'Only group members can vote' });
     }
 
+    if (
+      approval.eligibleParticipants.length > 0 &&
+      !approval.eligibleParticipants.some((participantId) => participantId.toString() === req.user._id.toString())
+    ) {
+      return res.status(403).json({ success: false, message: 'You were not a member when this expense request was created' });
+    }
+
     // Update or insert user's vote (idempotent double-click protection)
     const existingVoteIndex = approval.votes.findIndex(
       (v) => v.userId.toString() === req.user._id.toString()
@@ -183,6 +212,7 @@ const submitVote = async (req, res, next) => {
     const populated = await ExpenseApproval.findById(approval._id)
       .populate('createdBy', 'name email avatar')
       .populate('votes.userId', 'name email avatar')
+      .populate('eligibleParticipants', 'name email avatar')
       .populate('approvedParticipants', 'name email avatar')
       .populate('rejectedParticipants', 'name email avatar');
 
@@ -204,6 +234,10 @@ const submitVote = async (req, res, next) => {
         approvedParticipantsCount: approvedIds.length
       }
     );
+    await notifyActiveGroupMembers(approval.groupId, 'expense_approval_updated', {
+      type: 'vote',
+      approvalId: approval._id
+    });
 
     res.status(200).json({
       success: true,
@@ -296,6 +330,21 @@ const finalizeApproval = async (req, res, next) => {
         success: false,
         message: 'Cannot execute expense without any approved participants. At least 1 member must approve.'
       });
+    }
+
+    if (approval.eligibleParticipants.length > 0) {
+      const submittedVoteIds = new Set(approval.votes.map((vote) => vote.userId.toString()));
+      const missingVotes = approval.eligibleParticipants.filter((participantId) => !submittedVoteIds.has(participantId.toString()));
+      if (missingVotes.length > 0) {
+        if (session) {
+          await session.abortTransaction();
+          session.endSession();
+        }
+        return res.status(400).json({
+          success: false,
+          message: `Waiting for ${missingVotes.length} group member${missingVotes.length === 1 ? '' : 's'} to vote before this bill can be split.`
+        });
+      }
     }
 
     // Dynamic Selective Split Share per approved participant
@@ -455,6 +504,7 @@ const finalizeApproval = async (req, res, next) => {
     const populated = await ExpenseApproval.findById(approval._id)
       .populate('createdBy', 'name email avatar')
       .populate('votes.userId', 'name email avatar')
+      .populate('eligibleParticipants', 'name email avatar')
       .populate('approvedParticipants', 'name email avatar')
       .populate('rejectedParticipants', 'name email avatar')
       .populate('executionDetails.participantsCharged', 'name email avatar');
@@ -474,6 +524,11 @@ const finalizeApproval = async (req, res, next) => {
         transaction
       }
     );
+    await notifyActiveGroupMembers(approval.groupId, 'expense_approval_updated', {
+      type: 'finalized',
+      approvalId: approval._id,
+      status: APPROVAL_STATUS.EXECUTED
+    });
 
     emitToGroup(approval.groupId.toString(), 'wallet_updated', {
       groupId: approval.groupId,
@@ -525,6 +580,7 @@ const getPendingApprovals = async (req, res, next) => {
       .populate('groupId', 'name currency inviteCode')
       .populate('createdBy', 'name email avatar')
       .populate('votes.userId', 'name email avatar')
+      .populate('eligibleParticipants', 'name email avatar')
       .populate('approvedParticipants', 'name email avatar')
       .populate('rejectedParticipants', 'name email avatar')
       .sort({ createdAt: -1 });
@@ -606,6 +662,11 @@ const cancelApproval = async (req, res, next) => {
         cancelledBy: req.user._id
       }
     );
+    await notifyActiveGroupMembers(approval.groupId, 'expense_approval_updated', {
+      type: 'finalized',
+      approvalId: approval._id,
+      status: APPROVAL_STATUS.CANCELLED
+    });
 
     res.status(200).json({
       success: true,

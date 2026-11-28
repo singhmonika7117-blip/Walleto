@@ -227,3 +227,57 @@ body::after { content: '₹'; top: 22%; right: 3%; font-size: 4rem; }
 :root[data-theme='light'] .dashboard-request-amount { color: #705521; }
 :root[data-theme='light'] body::before,
 :root[data-theme='light'] body::after { color: #9d7b35; }
+
+/* A brighter dashboard palette with clear, distinct section accents. */
+.balance-card {
+  background:
+    radial-gradient(circle at 82% 18%, rgba(251, 191, 36, .28), transparent 25%),
+    radial-gradient(circle at 67% 100%, rgba(45, 212, 191, .22), transparent 38%),
+    linear-gradient(120deg, #182554 0%, #343276 52%, #172f4f 100%);
+  border-color: rgba(129, 140, 248, .48);
+}
+.balance-card::before { background: radial-gradient(circle, rgba(129, 140, 248, .38), transparent 68%); }
+.balance-card__primary { color: #242044; background: linear-gradient(120deg, #fbbf24, #fde68a); border-color: #fde68a; }
+.balance-card__secondary { color: #e0e7ff; border-color: rgba(199, 210, 254, .4); background: rgba(129, 140, 248, .14); }
+.dashboard-metric-card { border-color: rgba(129, 140, 248, .18); background: linear-gradient(145deg, #1b1d27, #17181f); }
+.dashboard-metric-card--lavender .dashboard-metric-card__icon { color: #c4b5fd; background: rgba(167, 139, 250, .17); }
+.dashboard-metric-card--blue .dashboard-metric-card__icon { color: #7dd3fc; background: rgba(56, 189, 248, .15); }
+.dashboard-metric-card--amber .dashboard-metric-card__icon { color: #fcd34d; background: rgba(251, 191, 36, .16); }
+.dashboard-metric-card--mint .dashboard-metric-card__icon { color: #6ee7b7; background: rgba(52, 211, 153, .15); }
+.dashboard-activity-card { border-color: rgba(129, 140, 248, .18); background: linear-gradient(145deg, #1b1d27, #17181f); }
+.dashboard-activity-kicker { color: #a5b4fc; }
+.dashboard-view-all { color: #a5b4fc; }
+.dashboard-view-all:hover { color: #c4b5fd; }
+.dashboard-request-icon { color: #fbbf24; background: rgba(251, 191, 36, .15); }
+.dashboard-request-amount { color: #fcd34d; }
+.dashboard-request-row:hover { background: rgba(129, 140, 248, .08); }
+.dashboard-group-item:nth-child(5n + 1) > .card { border-top-color: #a78bfa; }
+.dashboard-group-item:nth-child(5n + 2) > .card { border-top-color: #38bdf8; }
+.dashboard-group-item:nth-child(5n + 3) > .card { border-top-color: #fb7185; }
+.dashboard-group-item:nth-child(5n + 4) > .card { border-top-color: #fbbf24; }
+.dashboard-group-item:nth-child(5n) > .card { border-top-color: #34d399; }
+
+:root[data-theme='light'] .balance-card {
+  background:
+    radial-gradient(circle at 82% 18%, rgba(251, 191, 36, .24), transparent 25%),
+    radial-gradient(circle at 67% 100%, rgba(45, 212, 191, .19), transparent 38%),
+    linear-gradient(120deg, #e5e7ff 0%, #ddd9ff 52%, #d8efff 100%);
+  border-color: rgba(99, 102, 241, .28);
+}
+:root[data-theme='light'] .balance-card__label { color: rgba(36, 39, 75, .68); }
+:root[data-theme='light'] .balance-card__amount { color: #252747; }
+:root[data-theme='light'] .balance-card__eyebrow { color: #252747; }
+:root[data-theme='light'] .balance-card__mode { color: #454675; border-color: rgba(99, 102, 241, .2); background: rgba(255,255,255,.48); }
+:root[data-theme='light'] .balance-card__secondary { color: #414477; background: rgba(255,255,255,.48); border-color: rgba(99, 102, 241, .24); }
+:root[data-theme='light'] .dashboard-metric-card { border-color: #e5e7f5; background: linear-gradient(145deg, #fff, #f8f8ff); }
+:root[data-theme='light'] .dashboard-metric-card--lavender .dashboard-metric-card__icon { color: #7c3aed; background: #f0eaff; }
+:root[data-theme='light'] .dashboard-metric-card--blue .dashboard-metric-card__icon { color: #0284c7; background: #e5f6ff; }
+:root[data-theme='light'] .dashboard-metric-card--amber .dashboard-metric-card__icon { color: #b77908; background: #fff5d6; }
+:root[data-theme='light'] .dashboard-metric-card--mint .dashboard-metric-card__icon { color: #059669; background: #e2fbf0; }
+:root[data-theme='light'] .dashboard-activity-card { border-color: #e5e7f5; background: linear-gradient(145deg, #fff, #fafaff); }
+:root[data-theme='light'] .dashboard-activity-kicker { color: #6258a5; }
+:root[data-theme='light'] .dashboard-view-all { color: #6258a5; }
+:root[data-theme='light'] .dashboard-view-all:hover { color: #7c3aed; }
+:root[data-theme='light'] .dashboard-request-icon { color: #b77908; background: #fff5d6; }
+:root[data-theme='light'] .dashboard-request-amount { color: #946200; }
+:root[data-theme='light'] .dashboard-request-row:hover { background: #f5f3ff; }
